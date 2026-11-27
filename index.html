@@ -30,9 +30,9 @@ const poses=[[.77,.48,.29,0],[.74,.48,.17,1],[.50,.18,.20,1.6],[.87,.25,.13,2.3]
 const mobilePoses=[[.55,.23,.34,0],[.50,.69,.25,1],[.72,.18,.22,1.6],[.85,.19,.19,2.3],[.50,.77,.30,3],[.84,.19,.20,3.4],[.77,.21,.19,3.8],[.50,.23,.34,4]];
 let state={x:.77,y:.48,r:.29,n:0};const clamp=(x,a,b)=>Math.min(b,Math.max(a,x));const mix=(a,b,t)=>a+(b-a)*t;const smooth=t=>t*t*(3-2*t);
 function measure(){anchors=sections.map(s=>s.getBoundingClientRect().top+scrollY+s.offsetHeight*.5);scroll=scrollY}
-function resize(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,1.75);c.width=Math.round(W*D);c.height=Math.round(H*D);g.setTransform(D,0,0,D,0,0);measure();if(reduced)draw(0)}
+function resize(){W=innerWidth;H=innerHeight;D=Math.min(devicePixelRatio||1,1.75);c.width=Math.round(W*D);c.height=Math.round(H*D);g.setTransform(D,0,0,D,0,0);measure();if(reduced&&last!==0)draw(0)}
 resize();addEventListener('resize',resize,{passive:true});addEventListener('scroll',()=>{scroll=scrollY;if(reduced)draw(0)},{passive:true});
-new ResizeObserver(measure).observe(document.querySelector('main'));
+if('ResizeObserver' in window)new ResizeObserver(measure).observe(document.querySelector('main'));
 document.addEventListener('pointermove',e=>{px=(e.clientX/W-.5)*.04;py=(e.clientY/H-.5)*.03},{passive:true});
 document.querySelectorAll('[data-level]').forEach(b=>b.addEventListener('click',()=>{manual=Number(b.dataset.level);if(reduced)draw(0)}));
 const pts=Array.from({length:950},(_,i)=>{const z=1-2*(i+.5)/950,a=i*2.399963;return [Math.sqrt(1-z*z)*Math.cos(a),Math.sqrt(1-z*z)*Math.sin(a),z,i]});
@@ -50,5 +50,5 @@ for(const p of dust){let a=p.a+t*p.v,d=r*p.d*(1+.045*Math.sin(t+p.a));g.fillStyl
 g.restore();
 if(!reduced&&!document.hidden)frame=requestAnimationFrame(draw)}
 if(!reduced){document.querySelectorAll('.tile').forEach(el=>{el.addEventListener('pointermove',e=>{const b=el.getBoundingClientRect();el.style.setProperty('--rx',((.5-(e.clientY-b.top)/b.height)*8)+'deg');el.style.setProperty('--ry',(((e.clientX-b.left)/b.width-.5)*8)+'deg')});el.addEventListener('pointerleave',()=>{el.style.setProperty('--rx','0deg');el.style.setProperty('--ry','0deg')})})}
-draw(0);document.addEventListener('visibilitychange',()=>{cancelAnimationFrame(frame);last=0;if(!document.hidden&&!reduced)frame=requestAnimationFrame(draw)});
+draw(1);document.addEventListener('visibilitychange',()=>{cancelAnimationFrame(frame);last=0;if(!document.hidden&&!reduced)frame=requestAnimationFrame(draw)});
 </script></body></html>
